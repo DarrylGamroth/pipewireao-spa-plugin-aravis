@@ -43,8 +43,8 @@ struct aravis_frame_info {
 	uint32_t offset_y;
 	uint32_t x_padding;
 	uint32_t y_padding;
-	uint32_t image_offset;
-	uint32_t image_size;
+	uint64_t image_offset;
+	uint64_t image_size;
 	bool incomplete;
 };
 

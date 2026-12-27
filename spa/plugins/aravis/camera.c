@@ -751,9 +751,7 @@ int aravis_camera_try_get_completion(struct aravis_camera *camera,
 	if (base == NULL || image == NULL ||
 			(uintptr_t)image < (uintptr_t)base || x < 0 || y < 0 ||
 			width < 0 || height < 0 || x_padding < 0 ||
-			y_padding < 0 ||
-			(uintptr_t)image - (uintptr_t)base > UINT32_MAX ||
-			image_size > UINT32_MAX) {
+			y_padding < 0) {
 		if (camera->transport != ARAVIS_TRANSPORT_GENTL)
 			g_object_unref(buffer);
 		return -EPROTO;
@@ -771,8 +769,8 @@ int aravis_camera_try_get_completion(struct aravis_camera *camera,
 		.offset_y = (uint32_t)y,
 		.x_padding = (uint32_t)x_padding,
 		.y_padding = (uint32_t)y_padding,
-		.image_offset = (uint32_t)((uintptr_t)image - (uintptr_t)base),
-		.image_size = (uint32_t)image_size,
+		.image_offset = (uintptr_t)image - (uintptr_t)base,
+		.image_size = image_size,
 		.incomplete = arv_buffer_get_status(buffer) !=
 				ARV_BUFFER_STATUS_SUCCESS,
 	};
