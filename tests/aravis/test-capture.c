@@ -558,7 +558,7 @@ static int capture(const struct spa_handle_factory *factory,
 	uint64_t deadline;
 	uint64_t row_sequence = 0;
 	int64_t last_pts = SPA_TIME_INVALID;
-	int32_t payload_size = 0;
+	int64_t payload_size = 0;
 	uint32_t frames = 0, i, expected_row = 0, row_markers = 0;
 	int init_result;
 
@@ -628,7 +628,7 @@ static int capture(const struct spa_handle_factory *factory,
 	spa_assert_se(spa_pod_parse_object(buffers_param,
 				      SPA_TYPE_OBJECT_ParamBuffers, NULL,
 				      SPA_PARAM_BUFFERS_size,
-				      SPA_POD_Int(&payload_size)) >= 0);
+				      SPA_POD_Long(&payload_size)) >= 0);
 	spa_assert_se(payload_size > 0);
 	for (i = 0; i < REQUESTED_BUFFERS; i++) {
 		init_buffer(&storage[i], (uint32_t)payload_size);

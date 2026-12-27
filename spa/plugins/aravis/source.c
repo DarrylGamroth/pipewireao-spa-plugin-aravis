@@ -376,10 +376,8 @@ static int read_layout(struct impl *this, struct aravis_camera_info *candidate,
 	if ((res = aravis_camera_refresh_info(this->camera)) < 0)
 		return res;
 	info = aravis_camera_get_info(this->camera);
-	if (info == NULL || info->payload_size > INT32_MAX ||
-			map_pixel_format(info->pixel_format, format,
-					bytes_per_pixel) < 0 ||
-			info->width > INT32_MAX / (*bytes_per_pixel))
+	if (info == NULL || info->payload_size > PTRDIFF_MAX ||
+			map_pixel_format(info->pixel_format, format, bytes_per_pixel) < 0)
 		return -ENOTSUP;
 	*candidate = *info;
 	return 0;
@@ -754,7 +752,7 @@ static int build_port_param(struct impl *this, uint32_t id, uint32_t index,
 		struct spa_pod_builder *builder, struct spa_pod **param)
 {
 	struct port *port = &this->port;
-	uint32_t stride = this->camera_info.width * this->bytes_per_pixel;
+	uint64_t stride = (uint64_t)this->camera_info.width * this->bytes_per_pixel;
 
 	switch (id) {
 	case SPA_PARAM_EnumFormat:
@@ -803,13 +801,13 @@ static int build_port_param(struct impl *this, uint32_t id, uint32_t index,
 						8, MIN_BUFFERS, MAX_BUFFERS),
 				SPA_PARAM_BUFFERS_blocks, SPA_POD_Int(1),
 				SPA_PARAM_BUFFERS_size,
-				SPA_POD_Int((int32_t)(this->output_mode == OUTPUT_MODE_ROW_BLOCK
+				SPA_POD_Long((int64_t)(this->output_mode == OUTPUT_MODE_ROW_BLOCK
 								? (uint64_t)stride *
 										this->row_block_rows
 								: this->camera_info
 										  .payload_size)),
 				SPA_PARAM_BUFFERS_stride,
-				SPA_POD_Int((int32_t)stride),
+				SPA_POD_Long((int64_t)stride),
 				SPA_PARAM_BUFFERS_dataType,
 				SPA_POD_CHOICE_FLAGS_Int(
 						(1u << SPA_DATA_MemPtr) |
@@ -1282,8 +1280,8 @@ static int publish_row_block(struct impl *this)
 		.header_flags = header_flags,
 		.chunk_flags = 0,
 		.offset = 0,
-		.size = (uint32_t)bytes,
-		.stride = (int32_t)pitch,
+		.size = (uint64_t)bytes,
+		.stride = (int64_t)pitch,
 		.header_offset = slot->next_row,
 		.sequence = slot->frame_id,
 		.pts = slot->row_terminal_ready ? slot->terminal_pts
@@ -1349,9 +1347,8 @@ static int publish_buffer(struct impl *this,
 	size = info->image_size < available ? info->image_size : available;
 	if (size > expected)
 		size = expected;
-	if (info->image_offset > UINT32_MAX || size > UINT32_MAX ||
-			stride > INT32_MAX ||
-			info->image_offset + size > data->maxsize) {
+	if (info->image_offset > data->maxsize ||
+			size > data->maxsize - info->image_offset) {
 		res = -ENOSPC;
 		goto recycle;
 	}
@@ -1362,8 +1359,8 @@ static int publish_buffer(struct impl *this,
 		.header_flags = header_flags,
 		.chunk_flags = chunk_flags,
 		.offset = info->image_offset,
-		.size = (uint32_t)size,
-		.stride = (int32_t)stride,
+		.size = (uint64_t)size,
+		.stride = (int64_t)stride,
 		.sequence = info->frame_id,
 		.pts = monotonic_nsec(),
 	};
@@ -1605,12 +1602,9 @@ static int impl_init(const struct spa_handle_factory *factory SPA_UNUSED,
 	if ((res = aravis_camera_open(&this->camera, &options)) < 0)
 		return res;
 	camera_info = aravis_camera_get_info(this->camera);
-	if (camera_info == NULL || camera_info->payload_size > INT32_MAX ||
+	if (camera_info == NULL || camera_info->payload_size > PTRDIFF_MAX ||
 			map_pixel_format(camera_info->pixel_format,
-					&this->video_format,
-					&this->bytes_per_pixel) < 0 ||
-			camera_info->width >
-					INT32_MAX / this->bytes_per_pixel) {
+					&this->video_format, &this->bytes_per_pixel) < 0) {
 		res = -ENOTSUP;
 		goto error;
 	}
