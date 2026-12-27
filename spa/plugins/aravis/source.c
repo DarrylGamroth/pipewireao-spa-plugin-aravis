@@ -803,13 +803,13 @@ static int build_port_param(struct impl *this, uint32_t id, uint32_t index,
 						8, MIN_BUFFERS, MAX_BUFFERS),
 				SPA_PARAM_BUFFERS_blocks, SPA_POD_Int(1),
 				SPA_PARAM_BUFFERS_size,
-				SPA_POD_Int((int32_t)(this->output_mode == OUTPUT_MODE_ROW_BLOCK
+				SPA_POD_Long((int64_t)(this->output_mode == OUTPUT_MODE_ROW_BLOCK
 								? (uint64_t)stride *
 										this->row_block_rows
 								: this->camera_info
 										  .payload_size)),
 				SPA_PARAM_BUFFERS_stride,
-				SPA_POD_Int((int32_t)stride),
+				SPA_POD_Long((int64_t)stride),
 				SPA_PARAM_BUFFERS_dataType,
 				SPA_POD_CHOICE_FLAGS_Int(
 						(1u << SPA_DATA_MemPtr) |
@@ -1282,8 +1282,8 @@ static int publish_row_block(struct impl *this)
 		.header_flags = header_flags,
 		.chunk_flags = 0,
 		.offset = 0,
-		.size = (uint32_t)bytes,
-		.stride = (int32_t)pitch,
+		.size = (uint64_t)bytes,
+		.stride = (int64_t)pitch,
 		.header_offset = slot->next_row,
 		.sequence = slot->frame_id,
 		.pts = slot->row_terminal_ready ? slot->terminal_pts
@@ -1362,8 +1362,8 @@ static int publish_buffer(struct impl *this,
 		.header_flags = header_flags,
 		.chunk_flags = chunk_flags,
 		.offset = info->image_offset,
-		.size = (uint32_t)size,
-		.stride = (int32_t)stride,
+		.size = (uint64_t)size,
+		.stride = (int64_t)stride,
 		.sequence = info->frame_id,
 		.pts = monotonic_nsec(),
 	};
